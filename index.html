@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperação Inteligente de Contratos no IBM FileNet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --ibm-blue: #0f62fe;
+            --ibm-blue-dark: #0043ce;
+            --ibm-blue-light: #4589ff;
+            --ibm-gray-10: #f4f4f4;
+            --ibm-gray-20: #e0e0e0;
+            --ibm-gray-50: #8d8d8d;
+            --ibm-gray-70: #525252;
+            --ibm-gray-90: #262626;
+            --ibm-gray-100: #161616;
+            --ibm-white: #ffffff;
+            --ibm-purple: #8a3ffc;
+            --ibm-teal: #08bdba;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--ibm-white);
+            color: var(--ibm-gray-100);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1584px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Section Styles */
+        section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 4rem 0;
+            position: relative;
+        }
+
+        section:nth-child(even) {
+            background-color: var(--ibm-gray-10);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--ibm-blue-dark) 0%, var(--ibm-blue) 50%, var(--ibm-blue-light) 100%);
+            color: var(--ibm-white);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 300;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+
+        .hero .subtitle {
+            font-size: 1.5rem;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        /* Typography */
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 2rem;
+            color: var(--ibm-gray-100);
+            letter-spacing: -0.01em;
+        }
+
+        h3 {
+            font-size: 1.75rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            color: var(--ibm-blue);
+        }
+
+        h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--ibm-gray-90);
+        }
+
+        p {
+            font-size: 1.125rem;
+            margin-bottom: 1.5rem;
+            color: var(--ibm-gray-70);
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .card {
+            background: var(--ibm-white);
+            padding: 2rem;
+            border-left: 4px solid var(--ibm-blue);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h4 {
+            color: var(--ibm-blue);
+            margin-bottom: 1rem;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            margin: 2rem 0;
+            background: var(--ibm-white);
+            border: 1px solid var(--ibm-gray-20);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem;
+        }
+
+        thead {
+            background-color: var(--ibm-gray-100);
+            color: var(--ibm-white);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--ibm-blue);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--ibm-gray-20);
+        }
+
+        tbody tr:hover {
+            background-color: var(--ibm-gray-10);
+        }
+
+        /* Pilot Method Section */
+        .pilot-method {
+            text-align: center;
+        }
+
+        .pilot-image-placeholder {
+            width: 100%;
+            max-width: 900px;
+            height: 500px;
+            margin: 3rem auto;
+            background: linear-gradient(135deg, var(--ibm-blue-light) 0%, var(--ibm-purple) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ibm-white);
+            font-size: 2rem;
+            font-weight: 300;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Logistics Section */
+        .logistics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .logistics-card {
+            background: var(--ibm-white);
+            padding: 2.5rem;
+            border-top: 4px solid var(--ibm-blue);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .logistics-card h3 {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--ibm-gray-20);
+        }
+
+        /* Accent Bar */
+        .accent-bar {
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--ibm-blue) 0%, var(--ibm-purple) 100%);
+            margin: 2rem 0;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--ibm-gray-100);
+            color: var(--ibm-white);
+            padding: 2rem 0;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+
+        footer p {
+            color: var(--ibm-white);
+            margin: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            .card-grid,
+            .logistics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            section {
+                padding: 3rem 0;
+            }
+        }
+
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* List Styles */
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        ul li {
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            position: relative;
+            color: var(--ibm-gray-70);
+        }
+
+        ul li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--ibm-blue);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Slide 1: Hero/Abertura -->
+    <section class="hero">
+        <img src="images/Capa_CAIXA.png" x/>
+</svg>
+        <div class="container">
+            <div class="hero-content">
+                <h1>Recuperação Inteligente de Contratos no IBM FileNet</h1>
+                <h2>CAIXA Workshop FileNet</h2> 
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 2: Contexto -->
+    <section id="contexto">
+        <div class="container">
+            <h2>Contexto</h2>
+            <div class="accent-bar"></div>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Cenário</h3>
+                    <p>Hoje, a criação dos dossiês dos processos de judicialização, para apoio à área jurídica, é realizada manualmente. Por isso, tem baixa qualidade da indexação histórica, que se limita majoritariamente ao CPF do cliente.</p>
+                </div>
+
+                <div class="card">
+                    <h3>Caso de uso</h3>
+                    <p>Essa experimentação tem como objetivo melhorar a recuperação de documentos relativos a contratos comerciais de financiamento armazenados no IBM FileNet/ECM para compor o dossiês dos processos de judicialização.</p>
+                </div>
+
+                <div class="card">
+                    <h3>Hipótese</h3>
+                    <p>É possível otimizar o processo de recuperação, organização e disponibilização desses documentos no FileNet.</p>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 4rem;">Personas</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Personas</th>
+                            <th>Responsáveis</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Centralizadora</strong></td>
+                            <td>Quem monta o dossiê.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Área Jurídica</strong></td>
+                            <td>Quem usa o dossiê</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Técnicos FileNet</strong></td>
+                            <td>Quem cria e mantém a solução</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Técnicos SisGD</strong></td>
+                            <td>Solução anterior</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 3: Pilot Engineering Method -->
+    <section id="pilot-method">
+        <div class="container pilot-method">
+            <h2>Pilot Engineering Method</h2>
+            <div class="accent-bar" style="margin: 2rem auto;"></div>
+            
+            <div style="width: 100%; max-width: 1200px; margin: 3rem auto;">
+                <img src="images/Pilot-Method.png" alt="Método Pilot Engineering Timeline" style="width: 100%; height: auto; border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);">
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 4: Preparação do Workshop -->
+    <section id="preparacao">
+        <div class="container">
+            <h2>Preparação do Workshop</h2>
+            <div class="accent-bar"></div>
+            
+            <div class="logistics-grid">
+                <div class="logistics-card">
+                    <h3>Construção da Solução</h3>
+                    
+                    <div class="table-container">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Data</strong></td>
+                                    <td>2 horas</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Descrição</strong></td>
+                                    <td>Construção da Solução - área de negócio</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Participantes</strong></td>
+                                    <td>
+                                        <ul style="margin-top: 0.5rem;">
+                                            <li>Centralizadora</li>
+                                            <li>Área Jurídica</li>
+                                            <li>Time FileNet</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Formato e Local</strong></td>
+                                    <td>Presencial/Online - Local</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="logistics-card">
+                    <h3>Discovery Técnico</h3>
+                    
+                    <div class="table-container">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Data</strong></td>
+                                    <td>2 horas</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Descrição</strong></td>
+                                    <td>Discovery Técnico</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Participantes</strong></td>
+                                    <td>
+                                        <ul style="margin-top: 0.5rem;">
+                                            <li>Técnicos FileNet</li>
+                                            <li>Técnicos SisGD</li>
+                                            <li>Técnicos SUART</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Formato e Local</strong></td>
+                                    <td>Presencial/Online - Local</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 5: Próximos Passos -->
+    <section class="action-items">
+        <div class="container">
+            <h2>Próximos passos</h2>
+            <div class="accent-bar"></div>
+            
+            <div class="checklist">
+                <div class="checklist-item">
+                    <input type="checkbox" id="task1">
+                    <label for="task1">Definir participantes das agendas</label>
+                </div>
+                
+                <div class="checklist-item">
+                    <input type="checkbox" id="task2">
+                    <label for="task2">Definir data e formato das agendas</label>
+                </div>
+                
+                <div class="checklist-item">
+                    <input type="checkbox" id="task3">
+                    <label for="task3">Distribuir convites</label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>IBM Client Engineering | © 2026 IBM Corporation</p>
+        </div>
+    </footer>
+</body>
+</html>
